@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>能量 × 緊急重要 行程安排器</title>
   <style>
     :root {
@@ -22,6 +22,7 @@
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     body {
@@ -45,7 +46,6 @@
       flex-direction: column;
     }
 
-    /* 頂部控制列 */
     .top-bar {
       background: var(--panel);
       padding: 14px 20px;
@@ -90,11 +90,6 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
-    }
-
-    .btn-primary:hover {
-      background: #1f2d3d;
     }
 
     .btn-clear {
@@ -106,12 +101,6 @@
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .btn-clear:hover {
-      background: #fdf2f0;
-      border-color: #e74c3c;
     }
 
     .hint-bar {
@@ -121,7 +110,6 @@
       padding: 8px 12px 2px;
     }
 
-    /* 主畫布區域 */
     .board {
       position: relative;
       width: 100%;
@@ -130,7 +118,6 @@
       overflow: hidden;
     }
 
-    /* 上半部：待辦泡泡池參考區 */
     .pool-zone {
       position: absolute;
       top: 0;
@@ -142,7 +129,6 @@
       pointer-events: none;
     }
 
-    /* 下半部：緊急 x 重要 座標圖 */
     .matrix-zone {
       position: absolute;
       top: 235px;
@@ -211,7 +197,6 @@
       color: var(--accent);
     }
 
-    /* 圓形待辦泡泡 */
     .bubble {
       position: absolute;
       width: 74px;
@@ -227,8 +212,8 @@
       text-align: center;
       padding: 4px;
       cursor: grab;
+      touch-action: none;
       transform: translate(-50%, -50%);
-      transition: box-shadow 0.15s;
       z-index: 10;
     }
 
@@ -264,7 +249,6 @@
       margin-top: 3px;
     }
 
-    /* 底部安排行程按鈕 */
     .bottom-bar {
       padding: 14px 20px 20px;
       display: flex;
@@ -283,7 +267,6 @@
       border: 2px solid var(--accent);
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.15s;
     }
 
     .btn-arrange:hover {
@@ -291,7 +274,6 @@
       color: #fff;
     }
 
-    /* 彈窗共通樣式 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -352,9 +334,9 @@
       border-radius: 10px;
       font-size: 15px;
       user-select: text;
+      -webkit-user-select: text;
     }
 
-    /* 藍紅雙向能量軸 */
     .energy-axis-wrap {
       padding: 8px 4px 4px;
     }
@@ -365,6 +347,7 @@
       display: flex;
       align-items: center;
       cursor: pointer;
+      touch-action: none;
     }
 
     .energy-track {
@@ -457,7 +440,6 @@
       cursor: pointer;
     }
 
-    /* 行程結果清單 */
     .schedule-list {
       max-height: 360px;
       overflow-y: auto;
@@ -473,6 +455,7 @@
       background: var(--panel);
       border-left: 4px solid var(--neutral);
       user-select: text;
+      -webkit-user-select: text;
     }
 
     .schedule-item.drain {
@@ -513,7 +496,6 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- 頂部控制列 -->
     <div class="top-bar">
       <div class="control-group">
         <label for="dayStart">開始時間：</label>
@@ -539,7 +521,6 @@
       拖曳上方圓圈進入下方「緊急 × 重要」座標圖（雙擊圓圈可修改時間、能量或固定時段鎖定）
     </div>
 
-    <!-- 主畫布 -->
     <div class="board" id="board">
       <div class="pool-zone"></div>
       <div class="matrix-zone" id="matrixZone">
@@ -550,13 +531,11 @@
       </div>
     </div>
 
-    <!-- 底部安排行程按鈕 -->
     <div class="bottom-bar">
       <button class="btn-arrange" id="btnArrange">安排行程</button>
     </div>
   </div>
 
-  <!-- 新增 / 編輯待辦事項視窗 -->
   <div class="modal-backdrop" id="editorModal">
     <div class="modal-card">
       <button class="modal-close" id="closeEditor">✕</button>
@@ -606,7 +585,6 @@
     </div>
   </div>
 
-  <!-- 排程結果視窗 -->
   <div class="modal-backdrop" id="resultModal">
     <div class="modal-card" style="max-width: 500px;">
       <button class="modal-close" id="closeResult">✕</button>
@@ -713,13 +691,11 @@
       el.appendChild(titleDiv);
       el.appendChild(subDiv);
 
-      // 雙擊編輯
       el.addEventListener("dblclick", e => {
         e.stopPropagation();
         openEditor(task);
       });
 
-      // 拖曳處理（支援滑鼠與觸控）
       let dragging = false;
       let moved = false;
       let offsetX = 0;
@@ -727,6 +703,7 @@
 
       el.addEventListener("pointerdown", e => {
         if (e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
         dragging = true;
         moved = false;
         el.setPointerCapture(e.pointerId);
@@ -737,6 +714,7 @@
 
       el.addEventListener("pointermove", e => {
         if (!dragging) return;
+        e.preventDefault();
         moved = true;
         const bRect = board.getBoundingClientRect();
         const nx = Math.max(38, Math.min(bRect.width - 38, e.clientX - bRect.left - offsetX));
@@ -748,7 +726,9 @@
       el.addEventListener("pointerup", e => {
         if (!dragging) return;
         dragging = false;
-        el.releasePointerCapture(e.pointerId);
+        if (el.hasPointerCapture(e.pointerId)) {
+          el.releasePointerCapture(e.pointerId);
+        }
         if (!moved) return;
 
         const nx = parseFloat(el.style.left);
@@ -769,7 +749,6 @@
       board.appendChild(el);
     }
 
-    // 編輯器邏輯
     const editorModal = document.getElementById("editorModal");
     const energyAxis = document.getElementById("energyAxis");
     const energyThumb = document.getElementById("energyThumb");
@@ -805,16 +784,22 @@
 
     let slidingEnergy = false;
     energyAxis.addEventListener("pointerdown", e => {
+      e.preventDefault();
       slidingEnergy = true;
       energyAxis.setPointerCapture(e.pointerId);
       handleAxisPointer(e);
     });
     energyAxis.addEventListener("pointermove", e => {
-      if (slidingEnergy) handleAxisPointer(e);
+      if (slidingEnergy) {
+        e.preventDefault();
+        handleAxisPointer(e);
+      }
     });
     energyAxis.addEventListener("pointerup", e => {
       slidingEnergy = false;
-      energyAxis.releasePointerCapture(e.pointerId);
+      if (energyAxis.hasPointerCapture(e.pointerId)) {
+        energyAxis.releasePointerCapture(e.pointerId);
+      }
     });
 
     lockCheck.addEventListener("change", () => {
@@ -845,7 +830,6 @@
     document.getElementById("btnAdd").addEventListener("click", () => openEditor(null));
     document.getElementById("closeEditor").addEventListener("click", () => editorModal.classList.remove("open"));
 
-    // 一鍵清除功能
     document.getElementById("btnClearAll").addEventListener("click", () => {
       if (!tasks.length) {
         alert("目前畫面上已經是空白的囉！");
@@ -901,7 +885,6 @@
       editorModal.classList.remove("open");
     });
 
-    // 排程核心演算法
     function priorityScore(t) {
       return t.important * 1.3 + t.urgent * 1.0;
     }
@@ -918,7 +901,6 @@
         const work = base.filter(t => t.energy < 0).sort((a, b) => priorityScore(b) - priorityScore(a) || a.energy - b.energy);
         return [...rest, ...work];
       }
-      // 勞逸結合
       const work = base.filter(t => t.energy < 0);
       const rest = base.filter(t => t.energy >= 0);
       const merged = [];
